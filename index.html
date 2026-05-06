@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Générateur de Factures — Auto-Entrepreneur</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #f0f2f5;
+  color: #333;
+}
+
+h1 {
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 500;
+  padding: 24px 0 20px;
+  color: #2c3e50;
+}
+
+.badge {
+  display: inline-block;
+  background: #e8f5e9;
+  color: #27ae60;
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: .72rem;
+  font-weight: 600;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.app {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.07);
+}
+
+.card h2 {
+  color: #7f8c8d;
+  margin-bottom: 14px;
+  font-size: .72rem;
+  font-weight: 600;
+  border-bottom: 1px solid #ecf0f1;
+  padding-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+}
+
+.grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.full  { grid-column: 1 / -1; }
+
+label {
+  display: block;
+  font-size: .78rem;
+  color: #666;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1.5px solid #ddd;
+  border-radius: 8px;
+  font-size: .85rem;
+  background: #fafafa;
+  color: #333;
+  transition: border .15s;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: #3498db;
+  background: #fff;
+}
+
+textarea { resize: vertical; min-height: 52px; }
+
+.tbl { width: 100%; border-collapse: collapse; margin-top: 10px; table-layout: fixed; }
+.tbl th {
+  background: #f1f4f8;
+  padding: 9px 8px;
+  text-align: left;
+  font-size: .72rem;
+  color: #555;
+  border-bottom: 2px solid #e0e0e0;
+  font-weight: 600;
+}
+.tbl td { padding: 6px 5px; border-bottom: 1px solid #f0f0f0; }
+.tbl input { padding: 6px 8px; font-size: .82rem; border: 1px solid #e0e0e0; background: #fff; }
+
+.btn-add {
+  background: #eaf5ff;
+  color: #3498db;
+  border: 1.5px dashed #3498db;
+  border-radius: 8px;
+  padding: 9px;
+  cursor: pointer;
+  font-size: .82rem;
+  margin-top: 10px;
+  width: 100%;
+  transition: all .15s;
+}
+.btn-add:hover { background: #3498db; color: #fff; }
+
+.btn-del {
+  background: #fee;
+  color: #e74c3c;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 9px;
+  cursor: pointer;
+  font-size: .78rem;
+}
+
+.totaux {
+  text-align: right;
+  margin-top: 12px;
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+.totaux p { margin: 3px 0; font-size: .85rem; color: #555; }
+.totaux .ttc {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #2c3e50;
+  border-top: 2px solid #ddd;
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+.cb-row {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .82rem;
+  color: #555;
+}
+.cb-row input[type=checkbox] { width: auto; }
+
+.btn-gen {
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: .95rem;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 8px;
+  font-weight: 700;
+}
+.btn-gen:hover { opacity: .9; }
+
+/* ── Facture rendue ── */
+.facture {
+  background: #fff;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 46px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #2c3e50;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.08);
+}
+
+.fh {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 32px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #3498db;
+}
+.fh-left h2 { font-size: 1.2rem; color: #2c3e50; margin-bottom: 4px; font-weight: 600; }
+.fh-left p  { color: #666; font-size: 11px; margin: 2px 0; }
+.fh-right   { text-align: right; }
+.fh-right h1 { font-size: 2rem; color: #3498db; letter-spacing: 3px; margin-bottom: 5px; font-weight: 700; }
+.fh-right p  { color: #888; font-size: 11.5px; margin: 2px 0; }
+
+.parties {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 26px;
+}
+.pbox {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 14px;
+  border-left: 3px solid #3498db;
+}
+.pbox h3 {
+  font-size: .65rem;
+  text-transform: uppercase;
+  color: #3498db;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.pbox p { font-size: 12px; color: #444; margin: 2px 0; }
+
+.ref-box {
+  background: #eaf4ff;
+  border: 1px solid #bee3f8;
+  border-radius: 6px;
+  padding: 9px 13px;
+  margin-bottom: 18px;
+  font-size: 12px;
+  color: #2980b9;
+}
+
+.ftable { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+.ftable thead tr { background: #2c3e50; color: #fff; }
+.ftable th { padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 600; }
+.ftable td { padding: 9px 12px; border-bottom: 1px solid #f0f0f0; font-size: 12px; }
+.ftable tbody tr:nth-child(even) { background: #fafafa; }
+.r { text-align: right; }
+
+.tot-wrap { display: flex; justify-content: flex-end; margin-bottom: 22px; }
+.tot-box  { width: 260px; }
+.tl {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 12.5px;
+  color: #555;
+}
+.tl.big {
+  font-weight: 700;
+  font-size: 14px;
+  color: #2c3e50;
+  border-top: 2px solid #2c3e50;
+  border-bottom: none;
+  padding-top: 9px;
+}
+
+.tva-note {
+  background: #fffbea;
+  border-left: 3px solid #f39c12;
+  padding: 9px 13px;
+  margin-bottom: 18px;
+  font-size: 11.5px;
+  color: #7d6608;
+}
+
+.paiement-box {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 18px;
+  font-size: 12px;
+}
+.paiement-box p { margin: 3px 0; }
+
+.mentions { border-top: 1px solid #eee; margin-top: 24px; padding-top: 14px; }
+.mentions p { font-size: 10px; color: #aaa; margin: 3px 0; }
+
+.btn-print {
+  background: linear-gradient(135deg, #27ae60, #219a52);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 13px;
+  font-size: .95rem;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 12px;
+  font-weight: 700;
+}
+
+.btn-back {
+  background: #ecf0f1;
+  color: #555;
+  border: none;
+  border-radius: 10px;
+  padding: 11px;
+  cursor: pointer;
+  font-size: .88rem;
+  margin-top: 8px;
+  width: 100%;
+}
+
+@media print {
+  body { background: #fff; }
+  .app > *:not(#preview) { display: none !important; }
+  #preview { display: block !important; }
+  .btn-print, .btn-back { display: none; }
+  .facture { padding: 28px; box-shadow: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <h1>Générateur de Factures <span class="badge">Auto-Entrepreneur</span></h1>
+
+  <div id="formulaire">
+
+    <div class="card">
+      <h2>Vos informations</h2>
+      <div class="grid">
+        <div><label>Nom complet</label><input id="e_nom" value="Nicolas Nguyen"></div>
+        <div><label>Forme juridique</label><input id="e_forme" value="Entrepreneur individuel"></div>
+        <div class="full"><label>Adresse</label><input id="e_adr" value="183 rue Francis de Pressensé, 69100 Villeurbanne"></div>
+        <div><label>Email</label><input id="e_email" value="horstension.lyon+contact@gmail.com"></div>
+        <div><label>Téléphone</label><input id="e_tel" placeholder="06 XX XX XX XX"></div>
+        <div><label>SIRET</label><input id="e_siret" value="835 133 208 00016"></div>
+        <div><label>Code APE</label><input id="e_ape" value="9609Z"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Client</h2>
+      <div class="grid">
+        <div><label>Nom / Société</label><input id="c_nom" placeholder="Nom du client"></div>
+        <div><label>SIRET client (optionnel)</label><input id="c_siret" placeholder="XXX XXX XXX XXXXX"></div>
+        <div class="full"><label>Adresse</label><input id="c_adr" placeholder="Adresse complète"></div>
+        <div><label>Email</label><input id="c_email" placeholder="client@exemple.fr"></div>
+        <div><label>Téléphone (optionnel)</label><input id="c_tel" placeholder=""></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Détails de la facture</h2>
+      <div class="grid3">
+        <div><label>Numéro de facture</label><input id="f_num" value="2026-001"></div>
+        <div><label>Date d'émission</label><input id="f_date" type="date"></div>
+        <div><label>Date d'échéance</label><input id="f_ech" type="date"></div>
+      </div>
+      <div style="margin-top:12px">
+        <label>Objet / Référence mission</label>
+        <input id="f_objet" placeholder="Ex : Développement site web vitrine">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Prestations</h2>
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th style="width:42%">Description</th>
+            <th style="width:13%">Qté</th>
+            <th style="width:18%">Prix HT</th>
+            <th style="width:17%">Total HT</th>
+            <th style="width:10%"></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <button class="btn-add" onclick="addLine()">+ Ajouter une prestation</button>
+      <div class="totaux">
+        <p>Total HT : <strong id="tht">0,00 EUR</strong></p>
+        <p id="ltva" style="display:none">TVA 20 % : <strong id="ttva">0,00 EUR</strong></p>
+        <p class="ttc">Total TTC : <strong id="tttc">0,00 EUR</strong></p>
+      </div>
+      <div class="cb-row">
+        <input type="checkbox" id="tva_cb" onchange="toggleTVA()">
+        <label for="tva_cb" style="margin:0;font-weight:400;cursor:pointer">Assujetti à la TVA 20 %</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Paiement</h2>
+      <div class="grid">
+        <div>
+          <label>Mode de paiement</label>
+          <select id="pay_mode">
+            <option>Virement bancaire</option>
+            <option>Chèque</option>
+            <option>Carte bancaire</option>
+          </select>
+        </div>
+        <div>
+          <label>Délai de paiement</label>
+          <select id="pay_delai">
+            <option value="0">Dû à réception</option>
+            <option value="15">15 jours</option>
+            <option value="30" selected>30 jours</option>
+            <option value="45">45 jours</option>
+            <option value="60">60 jours</option>
+          </select>
+        </div>
+        <div class="full"><label>IBAN</label><input id="iban" value="FR76 1680 7004 0036 1799 2619 573"></div>
+        <div class="full">
+          <label>Notes (optionnel)</label>
+          <textarea id="notes" placeholder="Ex : Merci pour votre confiance…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-gen" onclick="generate()">Générer et prévisualiser la facture</button>
+  </div>
+
+  <div id="preview" style="display:none">
+    <div class="facture" id="fcontent"></div>
+    <button class="btn-print" onclick="window.print()">Imprimer / Exporter PDF</button>
+    <button class="btn-back" onclick="back()">Modifier la facture</button>
+  </div>
+</div>
+
+<script>
+const today = new Date();
+const pad = n => String(n).padStart(2, '0');
+document.getElementById('f_date').value = today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate());
+const ech = new Date(today);
+ech.setDate(ech.getDate() + 30);
+document.getElementById('f_ech').value = ech.getFullYear() + '-' + pad(ech.getMonth() + 1) + '-' + pad(ech.getDate());
+
+let lines = [];
+addLine();
+
+function addLine() {
+  const id = Date.now();
+  lines.push(id);
+  const tb = document.getElementById('tbody');
+  const tr = document.createElement('tr');
+  tr.id = 'l' + id;
+  tr.innerHTML =
+    '<td><input type="text" placeholder="Ex : Développement site web" oninput="calc()" style="width:100%"></td>' +
+    '<td><input type="number" value="1" min="0" step="0.5" oninput="calc()" style="width:100%"></td>' +
+    '<td><input type="number" value="0" min="0" step="0.01" oninput="calc()" style="width:100%"></td>' +
+    '<td><input type="number" value="0" readonly style="width:100%;background:#f1f4f8;font-weight:700"></td>' +
+    '<td><button class="btn-del" onclick="delLine(' + id + ')">✕</button></td>';
+  tb.appendChild(tr);
+}
+
+function delLine(id) {
+  const el = document.getElementById('l' + id);
+  if (el) el.remove();
+  lines = lines.filter(l => l !== id);
+  calc();
+}
+
+function calc() {
+  let t = 0;
+  lines.forEach(id => {
+    const tr = document.getElementById('l' + id);
+    if (!tr) return;
+    const inp = tr.querySelectorAll('input');
+    const q = parseFloat(inp[1].value) || 0;
+    const p = parseFloat(inp[2].value) || 0;
+    const s = q * p;
+    inp[3].value = s.toFixed(2);
+    t += s;
+  });
+  const tva = document.getElementById('tva_cb').checked ? t * 0.2 : 0;
+  document.getElementById('tht').textContent = fmt(t);
+  document.getElementById('ttva').textContent = fmt(tva);
+  document.getElementById('tttc').textContent = fmt(t + tva);
+}
+
+function fmt(n) {
+  return n.toFixed(2).replace('.', ',') + ' EUR';
+}
+
+function toggleTVA() {
+  document.getElementById('ltva').style.display = document.getElementById('tva_cb').checked ? 'block' : 'none';
+  calc();
+}
+
+function fmtDate(d) {
+  if (!d) return '';
+  const p = d.split('-');
+  return p[2] + '/' + p[1] + '/' + p[0];
+}
+
+function v(id) {
+  return document.getElementById(id).value;
+}
+
+function generate() {
+  const tva = document.getElementById('tva_cb').checked;
+  let rows = '', total = 0;
+
+  lines.forEach(id => {
+    const tr = document.getElementById('l' + id);
+    if (!tr) return;
+    const inp = tr.querySelectorAll('input');
+    const desc = inp[0].value || '-';
+    const q = parseFloat(inp[1].value) || 0;
+    const p = parseFloat(inp[2].value) || 0;
+    const s = q * p;
+    total += s;
+    rows +=
+      '<tr>' +
+        '<td>' + desc + '</td>' +
+        '<td class="r">' + q + '</td>' +
+        '<td class="r">' + p.toFixed(2).replace('.', ',') + ' EUR</td>' +
+        '<td class="r"><strong>' + s.toFixed(2).replace('.', ',') + ' EUR</strong></td>' +
+      '</tr>';
+  });
+
+  const TVA = tva ? total * 0.2 : 0;
+  const TTC = total + TVA;
+  const delai  = v('pay_delai');
+  const csiret = v('c_siret');
+  const ctel   = v('c_tel');
+  const objet  = v('f_objet');
+  const notes  = v('notes');
+  const iban   = v('iban');
+
+  const html =
+    '<div class="fh">' +
+      '<div class="fh-left">' +
+        '<h2>' + v('e_nom') + '</h2>' +
+        '<p>' + v('e_forme') + '</p>' +
+        '<p>' + v('e_adr') + '</p>' +
+        '<p>' + v('e_email') + (v('e_tel') ? ' | ' + v('e_tel') : '') + '</p>' +
+        '<p style="margin-top:7px;font-size:10.5px;color:#aaa">SIRET : ' + v('e_siret') + ' | Code APE : ' + v('e_ape') + '</p>' +
+        '<p style="font-size:10.5px;color:#aaa">Dispensé d\'immatriculation au RCS et au RRM</p>' +
+      '</div>' +
+      '<div class="fh-right">' +
+        '<h1>FACTURE</h1>' +
+        '<p style="font-weight:700;color:#2c3e50;font-size:.95rem">N° ' + v('f_num') + '</p>' +
+        '<p>Émise le : <strong>' + fmtDate(v('f_date')) + '</strong></p>' +
+        '<p>Échéance : <strong>' + fmtDate(v('f_ech')) + '</strong></p>' +
+        '<p>Délai : <strong>' + (delai === '0' ? 'Dû à réception' : delai + ' jours') + '</strong></p>' +
+      '</div>' +
+    '</div>' +
+
+    (objet ? '<div class="ref-box">Objet : ' + objet + '</div>' : '') +
+
+    '<div class="parties">' +
+      '<div class="pbox">' +
+        '<h3>Émetteur</h3>' +
+        '<p><strong>' + v('e_nom') + '</strong></p>' +
+        '<p>' + v('e_forme') + '</p>' +
+        '<p>' + v('e_adr') + '</p>' +
+        '<p>' + v('e_email') + '</p>' +
+        (v('e_tel') ? '<p>' + v('e_tel') + '</p>' : '') +
+      '</div>' +
+      '<div class="pbox">' +
+        '<h3>Client</h3>' +
+        '<p><strong>' + v('c_nom') + '</strong></p>' +
+        '<p>' + v('c_adr') + '</p>' +
+        '<p>' + v('c_email') + '</p>' +
+        (ctel   ? '<p>' + ctel + '</p>' : '') +
+        (csiret ? '<p style="font-size:10.5px;color:#aaa">SIRET : ' + csiret + '</p>' : '') +
+      '</div>' +
+    '</div>' +
+
+    '<table class="ftable">' +
+      '<thead><tr>' +
+        '<th>Description</th>' +
+        '<th class="r">Qté</th>' +
+        '<th class="r">Prix unit. HT</th>' +
+        '<th class="r">Total HT</th>' +
+      '</tr></thead>' +
+      '<tbody>' + rows + '</tbody>' +
+    '</table>' +
+
+    (!tva ? '<div class="tva-note">TVA non applicable, art. 293 B du CGI</div>' : '') +
+
+    '<div class="tot-wrap"><div class="tot-box">' +
+      '<div class="tl"><span>Total HT</span><span>' + total.toFixed(2).replace('.', ',') + ' EUR</span></div>' +
+      (tva ? '<div class="tl"><span>TVA 20 %</span><span>' + TVA.toFixed(2).replace('.', ',') + ' EUR</span></div>' : '') +
+      '<div class="tl big"><span>Total TTC</span><span>' + TTC.toFixed(2).replace('.', ',') + ' EUR</span></div>' +
+    '</div></div>' +
+
+    '<div class="paiement-box">' +
+      '<p><strong>Mode de règlement :</strong> ' + v('pay_mode') + '</p>' +
+      '<p><strong>Délai de paiement :</strong> ' + (delai === '0' ? 'Dû à réception' : delai + ' jours à compter de la date de facturation') + '</p>' +
+      (iban ? '<p><strong>IBAN :</strong> ' + iban + '</p>' : '') +
+    '</div>' +
+
+    (notes
+      ? '<div style="font-style:italic;color:#666;margin-top:12px;font-size:12px;padding:10px;background:#f9f9f9;border-radius:6px">' + notes + '</div>'
+      : '') +
+
+    '<div class="mentions">' +
+      '<p>Pénalités de retard : 3 fois le taux d\'intérêt légal en vigueur, applicables dès le lendemain de la date d\'échéance.</p>' +
+      '<p>Indemnité forfaitaire pour frais de recouvrement : 40 EUR (art. L.441-10 du Code de Commerce).</p>' +
+      '<p>Pas d\'escompte pour paiement anticipé.</p>' +
+    '</div>';
+
+  document.getElementById('fcontent').innerHTML = html;
+  document.getElementById('formulaire').style.display = 'none';
+  document.getElementById('preview').style.display = 'block';
+}
+
+function back() {
+  document.getElementById('formulaire').style.display = 'block';
+  document.getElementById('preview').style.display = 'none';
+}
+</script>
+</body>
+</html>
